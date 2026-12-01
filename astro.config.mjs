@@ -14,7 +14,9 @@ export default defineConfig({
     AstroPWAIntegration({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'robots.txt', 'icons/icon-192.png', 'icons/icon-256.png', 'icons/icon-384.png', 'icons/icon-512.png', 'icons/icon.svg', 'icons/maskable-512.png', 'icons/maskable.svg'],
+      includeAssets: ['robots.txt'],
+      includeManifest: false,
+      includeManifestIcons: false,
       manifest: {
         name: 'oriz Color',
         short_name: 'Color',
@@ -47,7 +49,9 @@ export default defineConfig({
         navigateFallback: '/',
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /(?:g4f|pollinations)/i.test(url.hostname),
+            urlPattern: ({ url }) => {
+              return /(?:g4f|pollinations)/i.test(url.hostname)
+            },
             handler: 'NetworkFirst',
             options: {
               cacheName: 'oz-ai-calls',

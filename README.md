@@ -50,7 +50,7 @@ flowchart TD
 
 ## Tech stack
 
-- **Astro 6** static output — zero JS by default, HTML-first.
+- **Astro 7** static output — zero JS by default, HTML-first.
 - **React 19** islands — interactivity only where needed.
 - **Tailwind CSS v4** — utility styling with a bespoke per-site theme.
 - **[culori](https://culorijs.org)** — the color-math engine (conversions, interpolation, ΔE).
@@ -79,9 +79,15 @@ See the live app in action at **https://color.oriz.in**.
 
 ## Quick start
 
+Use Node.js 22.23.4 or newer. Shared packages resolve from npm, not a sibling
+checkout. CI installs the committed lockfile and runs type checks, tests, and the
+static build. TypeScript 6 matches the Astro checker's supported peer range; the
+scoped Miniflare `ws` override selects 8.23.0+ for GHSA-37g9-w4hg-h9qr.
+
 ```bash
-npm install --legacy-peer-deps
+npm ci --legacy-peer-deps
 npm run dev       # local dev server
+npm run check     # Astro and TypeScript diagnostics
 npm run test      # vitest — pure color logic
 npm run build     # static build → dist/
 npm run deploy    # build + wrangler pages deploy (Cloudflare Pages)
