@@ -1,3 +1,6 @@
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { Label } from '@chirag127/oriz-shell/ui/label'
 import { useEffect, useRef, useState } from 'react'
 import { quantize } from '../lib/color'
 import { SwatchChip } from './SwatchChip'
@@ -9,7 +12,6 @@ export function ExtractPalette() {
   const [count, setCount] = useState(6)
   const [state, setState] = useState<'idle' | 'working' | 'error'>('idle')
   const [err, setErr] = useState('')
-  const dropRef = useRef<HTMLLabelElement>(null)
   const lastFile = useRef<File | null>(null)
 
   async function handleFile(file: File) {
@@ -62,9 +64,8 @@ export function ExtractPalette() {
 
   return (
     <div className="panel">
-      <label
-        ref={dropRef}
-        className="dropzone"
+      <Label
+        className="dropzone block"
         htmlFor="imgin"
         onDragOver={(e) => {
           e.preventDefault()
@@ -96,26 +97,32 @@ export function ExtractPalette() {
         ) : (
           'Drop an image here, or click to choose — nothing leaves your browser'
         )}
-      </label>
+      </Label>
 
-      {state === 'error' && <p className="error">{err}</p>}
+      {state === 'error' && (
+        <Alert variant="destructive">
+          <AlertDescription>{err}</AlertDescription>
+        </Alert>
+      )}
 
       {preview && (
         <>
           <img className="preview-img" src={preview} alt="uploaded preview" />
-          <div className="plinth">
-            <div className="field" style={{ maxWidth: '18rem' }}>
-              <label htmlFor="excount">Colors: {count}</label>
-              <input
-                id="excount"
-                type="range"
-                min={3}
-                max={12}
-                value={count}
-                onChange={(e) => setCount(+e.target.value)}
-              />
-            </div>
-          </div>
+          <Card>
+            <CardContent>
+              <div className="field" style={{ maxWidth: '18rem' }}>
+                <Label htmlFor="excount">Colors: {count}</Label>
+                <input
+                  id="excount"
+                  type="range"
+                  min={3}
+                  max={12}
+                  value={count}
+                  onChange={(e) => setCount(+e.target.value)}
+                />
+              </div>
+            </CardContent>
+          </Card>
           <section>
             <div className="section-title">
               <h2 style={{ fontSize: '1.05rem' }}>Extracted palette</h2>

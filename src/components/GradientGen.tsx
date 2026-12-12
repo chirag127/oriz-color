@@ -1,3 +1,11 @@
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@chirag127/oriz-shell/ui/native-select'
 import { useMemo, useState } from 'react'
 import {
   type GradientStop,
@@ -5,8 +13,8 @@ import {
   gradientSamples,
   normalizeHex,
 } from '../lib/color'
-import { useCopy } from './useCopy'
 import { SwatchChip } from './SwatchChip'
+import { useCopy } from './useCopy'
 
 type Space = 'oklch' | 'oklab' | 'hsl' | 'srgb'
 
@@ -49,117 +57,122 @@ export function GradientGen() {
     <div className="panel">
       <div className="gradient-preview" style={{ background: css }} />
 
-      <div className="plinth">
-        <div className="row" style={{ marginBottom: '1rem' }}>
-          <div className="field" style={{ flex: '1 1 8rem' }}>
-            <label htmlFor="gangle">Angle {angle}°</label>
-            <input
-              id="gangle"
-              type="range"
-              min={0}
-              max={360}
-              value={angle}
-              onChange={(e) => setAngle(+e.target.value)}
-            />
+      <Card>
+        <CardContent>
+          <div className="row">
+            <div className="field" style={{ flex: '1 1 8rem' }}>
+              <Label htmlFor="gangle">Angle {angle}°</Label>
+              <input
+                id="gangle"
+                type="range"
+                min={0}
+                max={360}
+                value={angle}
+                onChange={(e) => setAngle(+e.target.value)}
+              />
+            </div>
+            <div className="field" style={{ flex: '1 1 8rem' }}>
+              <Label htmlFor="gspace">Interpolation</Label>
+              <NativeSelect
+                id="gspace"
+                className="w-full"
+                value={space}
+                onChange={(e) => setSpace(e.target.value as Space)}
+              >
+                <NativeSelectOption value="oklch">
+                  oklch (smoothest)
+                </NativeSelectOption>
+                <NativeSelectOption value="oklab">oklab</NativeSelectOption>
+                <NativeSelectOption value="hsl">hsl</NativeSelectOption>
+                <NativeSelectOption value="srgb">srgb</NativeSelectOption>
+              </NativeSelect>
+            </div>
+            <div className="field" style={{ flex: '1 1 6rem' }}>
+              <Label htmlFor="gsteps">Sample steps {steps}</Label>
+              <input
+                id="gsteps"
+                type="range"
+                min={3}
+                max={16}
+                value={steps}
+                onChange={(e) => setSteps(+e.target.value)}
+              />
+            </div>
           </div>
-          <div className="field" style={{ flex: '1 1 8rem' }}>
-            <label htmlFor="gspace">Interpolation</label>
-            <select
-              id="gspace"
-              className="select"
-              value={space}
-              onChange={(e) => setSpace(e.target.value as Space)}
+
+          <div className="stop-list">
+            {stops.map((st, i) => {
+              const hex = normalizeHex(st.color) ?? '#000000'
+              return (
+                <div className="stop" key={i}>
+                  <Input
+                    type="color"
+                    className="h-10 p-1"
+                    aria-label={`Stop ${i + 1} color`}
+                    value={hex}
+                    onChange={(e) => setStop(i, { color: e.target.value })}
+                  />
+                  <Input
+                    className="font-mono"
+                    aria-label={`Stop ${i + 1} value`}
+                    value={st.color}
+                    spellCheck={false}
+                    onChange={(e) => setStop(i, { color: e.target.value })}
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    aria-label={`Stop ${i + 1} position`}
+                    value={st.pos}
+                    onChange={(e) =>
+                      setStop(i, {
+                        pos: Math.min(100, Math.max(0, +e.target.value)),
+                      })
+                    }
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeStop(i)}
+                    disabled={stops.length <= 2}
+                    title="Remove stop"
+                    aria-label={`Remove stop ${i + 1}`}
+                  >
+                    ✕
+                  </Button>
+                </div>
+              )
+            })}
+          </div>
+
+          <div>
+            <Button type="button" variant="outline" onClick={addStop}>
+              + add stop
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent>
+          <div className="section-title">
+            <h2 style={{ fontSize: '1.05rem' }}>CSS</h2>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => copy('css', `background: ${css};`)}
             >
-              <option value="oklch">oklch (smoothest)</option>
-              <option value="oklab">oklab</option>
-              <option value="hsl">hsl</option>
-              <option value="srgb">srgb</option>
-            </select>
+              {copied === 'css' ? 'copied ✓' : 'copy'}
+            </Button>
           </div>
-          <div className="field" style={{ flex: '1 1 6rem' }}>
-            <label htmlFor="gsteps">Sample steps {steps}</label>
-            <input
-              id="gsteps"
-              type="range"
-              min={3}
-              max={16}
-              value={steps}
-              onChange={(e) => setSteps(+e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="stop-list">
-          {stops.map((st, i) => {
-            const hex = normalizeHex(st.color) ?? '#000000'
-            return (
-              <div className="stop" key={i}>
-                <input
-                  type="color"
-                  aria-label={`Stop ${i + 1} color`}
-                  value={hex}
-                  onChange={(e) => setStop(i, { color: e.target.value })}
-                />
-                <input
-                  className="input"
-                  aria-label={`Stop ${i + 1} value`}
-                  value={st.color}
-                  spellCheck={false}
-                  onChange={(e) => setStop(i, { color: e.target.value })}
-                />
-                <input
-                  className="input"
-                  type="number"
-                  min={0}
-                  max={100}
-                  aria-label={`Stop ${i + 1} position`}
-                  value={st.pos}
-                  onChange={(e) =>
-                    setStop(i, { pos: Math.min(100, Math.max(0, +e.target.value)) })
-                  }
-                />
-                <button
-                  type="button"
-                  className="btn btn--ghost"
-                  onClick={() => removeStop(i)}
-                  disabled={stops.length <= 2}
-                  title="Remove stop"
-                >
-                  ✕
-                </button>
-              </div>
-            )
-          })}
-        </div>
-
-        <button
-          type="button"
-          className="btn"
-          style={{ marginTop: '0.75rem' }}
-          onClick={addStop}
-        >
-          + add stop
-        </button>
-      </div>
-
-      <div className="plinth">
-        <div className="section-title">
-          <h2 style={{ fontSize: '1.05rem' }}>CSS</h2>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => copy('css', `background: ${css};`)}
-          >
-            {copied === 'css' ? 'copied ✓' : 'copy'}
-          </button>
-        </div>
-        <code
-          className="readout__val"
-          style={{ display: 'block', marginTop: '0.6rem' }}
-        >
-          background: {css};
-        </code>
-      </div>
+          <code className="readout__val" style={{ display: 'block' }}>
+            background: {css};
+          </code>
+        </CardContent>
+      </Card>
 
       <section>
         <div className="section-title">

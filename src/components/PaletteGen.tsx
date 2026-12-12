@@ -1,3 +1,12 @@
+import { Alert, AlertDescription } from '@chirag127/oriz-shell/ui/alert'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from '@chirag127/oriz-shell/ui/native-select'
 import { useMemo, useState } from 'react'
 import {
   type HarmonyKind,
@@ -61,46 +70,47 @@ export function PaletteGen() {
 
   return (
     <div className="panel">
-      <div className="plinth">
-        <div className="row">
-          <div className="field" style={{ flex: '0 0 3.5rem' }}>
-            <label htmlFor="palbase">Base</label>
-            <input
-              id="palbase"
-              type="color"
-              className="input"
-              style={{ height: '2.6rem', padding: 0 }}
-              value={hex ?? '#000000'}
-              onChange={(e) => setBase(e.target.value)}
-            />
+      <Card>
+        <CardContent>
+          <div className="row">
+            <div className="field" style={{ flex: '0 0 3.5rem' }}>
+              <Label htmlFor="palbase">Base</Label>
+              <Input
+                id="palbase"
+                type="color"
+                className="h-10 p-1"
+                value={hex ?? '#000000'}
+                onChange={(e) => setBase(e.target.value)}
+              />
+            </div>
+            <div className="field grow">
+              <Label htmlFor="palbasetext">Base color</Label>
+              <Input
+                id="palbasetext"
+                className="font-mono"
+                value={base}
+                spellCheck={false}
+                onChange={(e) => setBase(e.target.value)}
+              />
+            </div>
+            <div className="field grow">
+              <Label htmlFor="palkind">Harmony</Label>
+              <NativeSelect
+                id="palkind"
+                className="w-full"
+                value={kind}
+                onChange={(e) => setKind(e.target.value as HarmonyKind)}
+              >
+                {KINDS.map((k) => (
+                  <NativeSelectOption key={k} value={k}>
+                    {k}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </div>
           </div>
-          <div className="field grow">
-            <label htmlFor="palbasetext">Base color</label>
-            <input
-              id="palbasetext"
-              className="input"
-              value={base}
-              spellCheck={false}
-              onChange={(e) => setBase(e.target.value)}
-            />
-          </div>
-          <div className="field grow">
-            <label htmlFor="palkind">Harmony</label>
-            <select
-              id="palkind"
-              className="select"
-              value={kind}
-              onChange={(e) => setKind(e.target.value as HarmonyKind)}
-            >
-              {KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {k}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       <section>
         <div className="section-title">
@@ -127,47 +137,51 @@ export function PaletteGen() {
         </div>
       </section>
 
-      <section className="plinth">
-        <div className="section-title">
-          <h2 style={{ fontSize: '1.1rem' }}>AI brand palette</h2>
-          <span className="hint">optional · powered by g4f</span>
-        </div>
-        <div className="ai-row" style={{ marginTop: '0.75rem' }}>
-          <div className="field grow">
-            <label htmlFor="brand">Describe a brand or mood</label>
-            <input
-              id="brand"
-              className="input"
-              placeholder="e.g. calm coastal wellness studio"
-              value={brand}
-              onChange={(e) => setBrand(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && genBrand()}
-            />
+      <Card>
+        <CardContent>
+          <div className="section-title">
+            <h2 style={{ fontSize: '1.1rem' }}>AI brand palette</h2>
+            <span className="hint">optional · powered by g4f</span>
           </div>
-          <button
-            type="button"
-            className="btn btn--primary"
-            onClick={genBrand}
-            disabled={aiState === 'thinking' || !brand.trim()}
-          >
-            {aiState === 'thinking' ? (
-              <>
-                <span className="spinner" /> thinking…
-              </>
-            ) : (
-              'Generate'
-            )}
-          </button>
-        </div>
-        {aiState === 'error' && <p className="error">{aiMsg}</p>}
-        {aiColors.length > 0 && (
-          <div className="grid-swatches" style={{ marginTop: '1rem' }}>
-            {aiColors.map((c, i) => (
-              <SwatchChip key={`${c}-${i}`} hex={c} />
-            ))}
+          <div className="ai-row">
+            <div className="field grow">
+              <Label htmlFor="brand">Describe a brand or mood</Label>
+              <Input
+                id="brand"
+                placeholder="e.g. calm coastal wellness studio"
+                value={brand}
+                onChange={(e) => setBrand(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && genBrand()}
+              />
+            </div>
+            <Button
+              type="button"
+              onClick={genBrand}
+              disabled={aiState === 'thinking' || !brand.trim()}
+            >
+              {aiState === 'thinking' ? (
+                <>
+                  <span className="spinner" /> thinking…
+                </>
+              ) : (
+                'Generate'
+              )}
+            </Button>
           </div>
-        )}
-      </section>
+          {aiState === 'error' && (
+            <Alert variant="destructive">
+              <AlertDescription>{aiMsg}</AlertDescription>
+            </Alert>
+          )}
+          {aiColors.length > 0 && (
+            <div className="grid-swatches" style={{ marginTop: '0.5rem' }}>
+              {aiColors.map((c, i) => (
+                <SwatchChip key={`${c}-${i}`} hex={c} />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

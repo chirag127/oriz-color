@@ -1,5 +1,6 @@
-import { useCopy } from './useCopy'
+import { Button } from '@chirag127/oriz-shell/ui/button'
 import { readableText } from '../lib/color'
+import { useCopy } from './useCopy'
 
 /** Clickable color chip that copies its code on click. */
 export function SwatchChip({ hex, label }: { hex: string; label?: string }) {
@@ -7,9 +8,10 @@ export function SwatchChip({ hex, label }: { hex: string; label?: string }) {
   const code = label ?? hex
   const isCopied = copied === hex
   return (
-    <button
+    <Button
       type="button"
-      className="chip"
+      variant="ghost"
+      className="chip h-auto flex-col items-stretch gap-2 p-1 text-left"
       onClick={() => copy(hex, hex)}
       title={`Copy ${hex}`}
     >
@@ -20,6 +22,6 @@ export function SwatchChip({ hex, label }: { hex: string; label?: string }) {
       <span className={`chip__code${isCopied ? ' chip__copied' : ''}`}>
         {isCopied ? 'copied ✓' : code}
       </span>
-    </button>
+    </Button>
   )
 }

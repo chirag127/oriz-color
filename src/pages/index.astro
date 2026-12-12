@@ -1,4 +1,5 @@
 ---
+import { Card, CardContent, CardDescription, CardTitle } from '@chirag127/oriz-shell/ui/card'
 import ColorSidebar from '~/components/ColorSidebar.astro'
 import Studio from '~/components/Studio.tsx'
 import Layout from '~/layouts/Layout.astro'
@@ -19,15 +20,23 @@ import { TOOLS } from '~/lib/tools'
       <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
         {TOOLS.map((t) => (
           <li>
-            <a href={`#${t.id}`} data-tool-link={t.id} class="block h-full rounded-lg border bg-card p-4 hover:bg-muted">
-              <h3 class="text-lg font-semibold">{t.label}</h3>
-              <p class="mt-1 text-sm text-muted-foreground">{t.brief}</p>
+            <a href={`#${t.id}`} data-tool-link={t.id} class="block h-full">
+              <Card size="sm" class="h-full hover:bg-muted">
+                <CardContent>
+                  <CardTitle class="text-lg font-semibold">{t.label}</CardTitle>
+                  <CardDescription>{t.brief}</CardDescription>
+                </CardContent>
+              </Card>
             </a>
           </li>
         ))}
       </ul>
-      <section id="studio" aria-label="Color studio" class="mt-8 scroll-mt-4 overflow-x-auto rounded-xl border bg-card p-4 shadow-xs sm:p-6">
-        <Studio client:load />
+      <section id="studio" aria-label="Color studio" class="mt-8 scroll-mt-4 overflow-x-auto">
+        <Card>
+          <CardContent>
+            <Studio client:load />
+          </CardContent>
+        </Card>
       </section>
     </article>
   </div>

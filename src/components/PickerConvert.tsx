@@ -1,3 +1,7 @@
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
 import { useMemo, useState } from 'react'
 import { allFormats, normalizeHex, readableText } from '../lib/color'
 import { useCopy } from './useCopy'
@@ -10,18 +14,13 @@ export function PickerConvert() {
   const [copied, copy] = useCopy()
 
   const hex = useMemo(() => normalizeHex(text), [text])
-  const formats = useMemo(
-    () => (hex ? allFormats(hex) : null),
-    [hex],
-  )
+  const formats = useMemo(() => (hex ? allFormats(hex) : null), [hex])
+  const invalid = Boolean(text && !hex)
 
   return (
     <div className="panel">
       <div className="swatch-hero">
-        <div
-          className="swatch-face"
-          style={{ background: hex ?? '#cccccc' }}
-        >
+        <div className="swatch-face" style={{ background: hex ?? '#cccccc' }}>
           <input
             type="color"
             aria-label="Pick a color"
@@ -33,21 +32,17 @@ export function PickerConvert() {
 
         <div className="readouts">
           <div className="field">
-            <label htmlFor="anyinput">Any CSS color</label>
-            <input
+            <Label htmlFor="anyinput">Any CSS color</Label>
+            <Input
               id="anyinput"
-              className="input"
+              className="font-mono"
               value={text}
               spellCheck={false}
+              aria-invalid={invalid}
               placeholder="#1a56ff · rgb(26 86 255) · hsl(224 100% 55%) · rebeccapurple"
               onChange={(e) => setText(e.target.value)}
-              style={{
-                borderColor: text && !hex ? '#c0392b' : undefined,
-              }}
             />
-            {text && !hex && (
-              <span className="error">Not a valid color.</span>
-            )}
+            {invalid && <span className="error">Not a valid color.</span>}
           </div>
 
           {formats &&
@@ -55,31 +50,24 @@ export function PickerConvert() {
               <div className="readout" key={k}>
                 <span className="readout__key">{k}</span>
                 <span className="readout__val">{formats[k]}</span>
-                <button
+                <Button
                   type="button"
-                  className="btn btn--ghost"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => copy(k, formats[k])}
                   title={`Copy ${k}`}
                 >
                   {copied === k ? '✓' : 'copy'}
-                </button>
+                </Button>
               </div>
             ))}
 
           {hex && (
-            <div
-              style={{
-                marginTop: '0.5rem',
-                padding: '0.6rem 0.8rem',
-                borderRadius: '0.5rem',
-                background: hex,
-                color: readableText(hex),
-                fontFamily: 'var(--oz-font-mono)',
-                fontSize: '0.85rem',
-              }}
-            >
-              Readable text auto-picks {readableText(hex)} on this color.
-            </div>
+            <Card size="sm" style={{ background: hex, color: readableText(hex) }}>
+              <CardContent className="font-mono text-sm">
+                Readable text auto-picks {readableText(hex)} on this color.
+              </CardContent>
+            </Card>
           )}
         </div>
       </div>

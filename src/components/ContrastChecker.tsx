@@ -1,11 +1,23 @@
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { Input } from '@chirag127/oriz-shell/ui/input'
+import { Label } from '@chirag127/oriz-shell/ui/label'
 import { useMemo, useState } from 'react'
 import { normalizeHex, wcagGrade } from '../lib/color'
 
-function Badge({ ok, label }: { ok: boolean; label: string }) {
+function Grade({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <span className={`badge ${ok ? 'badge--pass' : 'badge--fail'}`}>
+    <Badge
+      variant={ok ? 'default' : 'outline'}
+      className={
+        ok
+          ? 'h-6 bg-green-700 font-mono text-white'
+          : 'h-6 font-mono text-muted-foreground line-through'
+      }
+    >
       {label} {ok ? 'PASS' : 'fail'}
-    </span>
+    </Badge>
   )
 }
 
@@ -25,86 +37,87 @@ export function ContrastChecker() {
 
   return (
     <div className="panel">
-      <div className="plinth">
-        <div className="row">
-          <div className="field" style={{ flex: '0 0 3.5rem' }}>
-            <label htmlFor="cfgc">Text</label>
-            <input
-              id="cfgc"
-              type="color"
-              className="input"
-              style={{ height: '2.6rem', padding: 0 }}
-              value={fgHex}
-              onChange={(e) => setFg(e.target.value)}
-            />
+      <Card>
+        <CardContent>
+          <div className="row">
+            <div className="field" style={{ flex: '0 0 3.5rem' }}>
+              <Label htmlFor="cfgc">Text</Label>
+              <Input
+                id="cfgc"
+                type="color"
+                className="h-10 p-1"
+                value={fgHex}
+                onChange={(e) => setFg(e.target.value)}
+              />
+            </div>
+            <div className="field grow">
+              <Label htmlFor="cfg">Text color</Label>
+              <Input
+                id="cfg"
+                className="font-mono"
+                value={fg}
+                spellCheck={false}
+                onChange={(e) => setFg(e.target.value)}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={swap}
+              title="Swap text / background"
+            >
+              ⇅ swap
+            </Button>
+            <div className="field" style={{ flex: '0 0 3.5rem' }}>
+              <Label htmlFor="cbgc">Bg</Label>
+              <Input
+                id="cbgc"
+                type="color"
+                className="h-10 p-1"
+                value={bgHex}
+                onChange={(e) => setBg(e.target.value)}
+              />
+            </div>
+            <div className="field grow">
+              <Label htmlFor="cbg">Background</Label>
+              <Input
+                id="cbg"
+                className="font-mono"
+                value={bg}
+                spellCheck={false}
+                onChange={(e) => setBg(e.target.value)}
+              />
+            </div>
           </div>
-          <div className="field grow">
-            <label htmlFor="cfg">Text color</label>
-            <input
-              id="cfg"
-              className="input"
-              value={fg}
-              spellCheck={false}
-              onChange={(e) => setFg(e.target.value)}
-            />
-          </div>
-          <button
-            type="button"
-            className="btn"
-            onClick={swap}
-            title="Swap text / background"
-          >
-            ⇅ swap
-          </button>
-          <div className="field" style={{ flex: '0 0 3.5rem' }}>
-            <label htmlFor="cbgc">Bg</label>
-            <input
-              id="cbgc"
-              type="color"
-              className="input"
-              style={{ height: '2.6rem', padding: 0 }}
-              value={bgHex}
-              onChange={(e) => setBg(e.target.value)}
-            />
-          </div>
-          <div className="field grow">
-            <label htmlFor="cbg">Background</label>
-            <input
-              id="cbg"
-              className="input"
-              value={bg}
-              spellCheck={false}
-              onChange={(e) => setBg(e.target.value)}
-            />
-          </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
-      <div
-        className="contrast-stage"
-        style={{ background: bgHex, color: fgHex, borderColor: 'transparent' }}
-      >
-        <span className="ratio-big">{grade.ratio}:1</span>
-        <h3>Big heading sample</h3>
-        <p>
-          The quick brown fox jumps over the lazy dog — body copy at a normal
-          reading size to judge legibility on this pairing.
-        </p>
-      </div>
+      <Card style={{ background: bgHex, color: fgHex }}>
+        <CardContent className="gap-3 py-6">
+          <span className="ratio-big">{grade.ratio}:1</span>
+          <h3 className="text-3xl font-semibold">Big heading sample</h3>
+          <p>
+            The quick brown fox jumps over the lazy dog — body copy at a normal
+            reading size to judge legibility on this pairing.
+          </p>
+        </CardContent>
+      </Card>
 
-      <div className="plinth">
-        <div className="badges">
-          <Badge ok={grade.aaNormal} label="AA normal" />
-          <Badge ok={grade.aaLarge} label="AA large" />
-          <Badge ok={grade.aaaNormal} label="AAA normal" />
-          <Badge ok={grade.aaaLarge} label="AAA large" />
-          <Badge ok={grade.uiAA} label="UI / graphics 3:1" />
-        </div>
-        <p className="hint" style={{ marginTop: '0.75rem' }}>
-          AA normal ≥ 4.5:1 · AA large / AAA large ≥ 3:1 / 4.5:1 · AAA normal ≥
-          7:1 · UI components ≥ 3:1 (WCAG 2.1).
-        </p>
-      </div>
+      <Card>
+        <CardContent>
+          <div className="badges">
+            <Grade ok={grade.aaNormal} label="AA normal" />
+            <Grade ok={grade.aaLarge} label="AA large" />
+            <Grade ok={grade.aaaNormal} label="AAA normal" />
+            <Grade ok={grade.aaaLarge} label="AAA large" />
+            <Grade ok={grade.uiAA} label="UI / graphics 3:1" />
+          </div>
+          <p className="hint">
+            AA normal ≥ 4.5:1 · AA large / AAA large ≥ 3:1 / 4.5:1 · AAA normal ≥
+            7:1 · UI components ≥ 3:1 (WCAG 2.1).
+          </p>
+        </CardContent>
+      </Card>
     </div>
   )
 }
