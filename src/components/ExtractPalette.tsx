@@ -22,8 +22,12 @@ export function ExtractPalette() {
     setState('working')
     setErr('')
     try {
-      const { readAsDataURL } = await import('@chirag127/oz-file')
-      const url = await readAsDataURL(file)
+      const url = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader()
+        r.onload = () => resolve(String(r.result))
+        r.onerror = () => reject(r.error)
+        r.readAsDataURL(file)
+      })
       setPreview(url)
       const colors = await extractFromDataUrl(url, count)
       setPalette(colors)
@@ -56,24 +60,24 @@ export function ExtractPalette() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count])
 
-  // drag-drop via shared oz-file
-  useEffect(() => {
-    const el = dropRef.current
-    if (!el) return
-    let teardown = () => {}
-    ;(async () => {
-      const { onDropZone } = await import('@chirag127/oz-file')
-      teardown = onDropZone(el, (files) => {
-        if (files[0]) handleFile(files[0])
-      })
-    })()
-    return () => teardown()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   return (
     <div className="panel">
-      <label ref={dropRef} className="dropzone" htmlFor="imgin">
+      <label
+        ref={dropRef}
+        className="dropzone"
+        htmlFor="imgin"
+        onDragOver={(e) => {
+          e.preventDefault()
+          e.currentTarget.classList.add('oz-dragover')
+        }}
+        onDragLeave={(e) => e.currentTarget.classList.remove('oz-dragover')}
+        onDrop={(e) => {
+          e.preventDefault()
+          e.currentTarget.classList.remove('oz-dragover')
+          const f = e.dataTransfer.files[0]
+          if (f) handleFile(f)
+        }}
+      >
         <input
           id="imgin"
           type="file"

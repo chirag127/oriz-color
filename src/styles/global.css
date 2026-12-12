@@ -1,0 +1,30 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+
+html { font-size: 18px; }
+body { font-family: var(--font-sans); line-height: 1.6; }
+
+:root {
+  --gc-plinth: var(--card);
+  --gc-well: var(--muted);
+  --gc-hair: var(--border);
+  --gc-hair-strong: var(--input);
+  --gc-label: var(--muted-foreground);
+  --gc-ink: var(--foreground);
+  --gc-tick: oklch(0.55 0.22 264);
+  --gc-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --gc-shadow-lift: 0 4px 16px rgb(0 0 0 / 0.1);
+  --oz-bg: var(--background);
+  --oz-fg: var(--foreground);
+  --oz-font-mono: var(--font-mono);
+  --oz-font-body: var(--font-sans);
+  --oz-font-display: var(--font-sans);
+  --oz-radius-m: 0.5rem;
+  --oz-radius-l: 0.75rem;
+  --oz-radius-full: 9999px;
+  --oz-dur-fast: 120ms;
+  --oz-dur-base: 200ms;
+  --oz-ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
+.dark { --gc-tick: oklch(0.7 0.16 264); --gc-shadow-lift: 0 4px 16px rgb(0 0 0 / 0.5); }
+:focus-visible { outline: 2px solid var(--gc-tick); outline-offset: 2px; }

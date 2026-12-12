@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-import VitePWA from '@vite-pwa/astro'
+import { AstroPWAIntegration as VitePWA } from '@vite-pwa/astro'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'robots.txt', 'icons/*.png', 'icons/*.svg'],
+      includeAssets: ['favicon.svg', 'robots.txt'],
       manifest: {
         name: 'oriz Color',
         short_name: 'Color',
@@ -47,7 +47,7 @@ export default defineConfig({
         navigateFallback: '/',
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /(?:g4f|pollinations)/i.test(url.hostname),
+            urlPattern: /^https:\/\/[^/]*(?:g4f|pollinations)[^/]*\//i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'oz-ai-calls',
@@ -63,5 +63,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      alias: { '~': new URL('./src', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1') },
+    },
   },
 })

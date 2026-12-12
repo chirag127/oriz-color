@@ -1,50 +1,51 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { TOOLS, type ToolId } from '../lib/tools'
 import '../styles/studio.css'
-import { PickerConvert } from './PickerConvert'
-import { PaletteGen } from './PaletteGen'
-import { GradientGen } from './GradientGen'
 import { ContrastChecker } from './ContrastChecker'
 import { ExtractPalette } from './ExtractPalette'
+import { GradientGen } from './GradientGen'
+import { PaletteGen } from './PaletteGen'
+import { PickerConvert } from './PickerConvert'
 
-const TABS = [
-  { id: 'pick', label: 'Pick + Convert', el: <PickerConvert /> },
-  { id: 'palette', label: 'Palettes', el: <PaletteGen /> },
-  { id: 'gradient', label: 'Gradient', el: <GradientGen /> },
-  { id: 'contrast', label: 'Contrast', el: <ContrastChecker /> },
-  { id: 'extract', label: 'Extract', el: <ExtractPalette /> },
-] as const
+const VIEWS: Record<ToolId, () => React.ReactNode> = {
+  pick: () => <PickerConvert />,
+  palette: () => <PaletteGen />,
+  gradient: () => <GradientGen />,
+  contrast: () => <ContrastChecker />,
+  extract: () => <ExtractPalette />,
+}
 
-type TabId = (typeof TABS)[number]['id']
+const fromHash = (): ToolId | null => {
+  const id = window.location.hash.slice(1)
+  return TOOLS.some((t) => t.id === id) ? (id as ToolId) : null
+}
 
-/** Root color-studio island: tabbed access to all tools. */
+/** Root color-studio island. The active tool follows the URL hash. */
 export default function Studio() {
-  const [active, setActive] = useState<TabId>('pick')
-  const current = TABS.find((t) => t.id === active) ?? TABS[0]
+  const [active, setActive] = useState<ToolId>('pick')
 
+  useEffect(() => {
+    const sync = () => {
+      const id = fromHash()
+      if (id) setActive(id)
+    }
+    sync()
+    window.addEventListener('hashchange', sync)
+    return () => window.removeEventListener('hashchange', sync)
+  }, [])
+
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>('[data-tool-link]').forEach((a) => {
+      if (a.dataset.toolLink === active) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    })
+  }, [active])
+
+  const tool = TOOLS.find((t) => t.id === active) ?? TOOLS[0]
   return (
     <div className="studio">
-      <div className="tabs" role="tablist" aria-label="Color tools">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            id={`tab-${t.id}`}
-            aria-selected={active === t.id}
-            aria-controls={`panel-${t.id}`}
-            className="tab"
-            onClick={() => setActive(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div
-        role="tabpanel"
-        id={`panel-${current.id}`}
-        aria-labelledby={`tab-${current.id}`}
-      >
-        {current.el}
-      </div>
+      <h2 className="text-xl font-semibold">{tool.label}</h2>
+      {VIEWS[active]()}
     </div>
   )
 }

@@ -101,7 +101,8 @@
   .swatch-hero { grid-template-columns: 1fr; }
 }
 .swatch-face {
-  aspect-ratio: 4 / 3;
+  width: 100%;
+  min-height: 14rem;
   border-radius: var(--oz-radius-l);
   border: 1px solid var(--gc-hair);
   box-shadow: var(--gc-shadow-lift);

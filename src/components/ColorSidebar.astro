@@ -1,0 +1,9 @@
+---
+import { TOOLS } from '~/lib/tools'
+---
+<aside aria-label="Color tools" class="hidden w-64 shrink-0 self-start rounded-xl border bg-card p-4 lg:block">
+  <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">Color tools</p>
+  <ul class="grid gap-1">
+    {TOOLS.map((t) => (<li><a href={`#${t.id}`} data-tool-link={t.id} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">{t.label}</a></li>))}
+  </ul>
+</aside>
