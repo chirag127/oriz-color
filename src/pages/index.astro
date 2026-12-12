@@ -21,9 +21,9 @@ import { TOOLS } from '~/lib/tools'
         {TOOLS.map((t) => (
           <li>
             <a href={`#${t.id}`} data-tool-link={t.id} class="block h-full">
-              <Card size="sm" class="h-full hover:bg-muted">
+              <Card size="sm" className="h-full hover:bg-muted">
                 <CardContent>
-                  <CardTitle class="text-lg font-semibold">{t.label}</CardTitle>
+                  <CardTitle className="text-lg font-semibold">{t.label}</CardTitle>
                   <CardDescription>{t.brief}</CardDescription>
                 </CardContent>
               </Card>
