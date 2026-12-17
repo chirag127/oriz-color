@@ -2,7 +2,7 @@
 
 > Color studio — pick, convert, harmonize, gradient, check contrast, and extract a palette from any image. 100% client-side.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/chirag127/oriz-color?style=social)](https://github.com/chirag127/oriz-color/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/chirag127/oriz-color)](https://github.com/chirag127/oriz-color/commits)
 [![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-BC52EE?logo=astro&logoColor=white)](https://astro.build)
@@ -116,4 +116,4 @@ Stable.
 
 ## License
 
-MIT © 2026 Chirag Singhal · chirag@oriz.in
+AGPL-3.0-or-later © 2026 Chirag Singhal · chirag@oriz.in
